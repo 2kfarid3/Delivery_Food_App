@@ -20,7 +20,5 @@ data class Product(
 
     @ManyToOne(cascade = [CascadeType.ALL])
     @JoinColumn(name = "category_id")
-    var category: Category,
-) {
-
-}
+    var category: Category
+)
