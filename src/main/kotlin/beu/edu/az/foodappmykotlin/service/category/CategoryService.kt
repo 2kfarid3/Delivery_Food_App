@@ -1,6 +1,7 @@
 package beu.edu.az.foodappmykotlin.service.category
 
 import beu.edu.az.foodappmykotlin.entity.Category
+import beu.edu.az.foodappmykotlin.exception.AlreadyExistsException
 import beu.edu.az.foodappmykotlin.exception.CategoryNotFoundException
 import beu.edu.az.foodappmykotlin.repository.CategoryRepository
 import org.springframework.stereotype.Service
@@ -28,7 +29,7 @@ class CategoryService(private val categoryRepository: CategoryRepository): ICate
             !categoryRepository.existsById(categoryFilter.id!!)
         }
             .map(categoryRepository::save)
-            .orElseThrow { CategoryNotFoundException("Category not found with id : ${category.id}") }
+            .orElseThrow { AlreadyExistsException("Category already exists with id : ${category.id}") }
     }
 
     override fun updateCategory(id: Long, category: Category): Category {
