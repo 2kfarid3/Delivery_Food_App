@@ -1,4 +1,4 @@
-package beu.edu.az.foodappmykotlin.service
+package beu.edu.az.foodappmykotlin.service.product
 
 import beu.edu.az.foodappmykotlin.entity.Category
 import beu.edu.az.foodappmykotlin.entity.Product
@@ -11,8 +11,8 @@ import beu.edu.az.foodappmykotlin.repository.ProductRepository
 import org.springframework.stereotype.Service
 
 @Service
-class ProductService(val productRepository: ProductRepository,
-                     val categoryRepository: CategoryRepository): IProductService {
+class ProductService(private val productRepository: ProductRepository,
+                     private val categoryRepository: CategoryRepository): IProductService {
 
     override fun addProduct(request: AddProductRequest): Product {
         val category = categoryRepository.findByName(request.category?.name.toString())

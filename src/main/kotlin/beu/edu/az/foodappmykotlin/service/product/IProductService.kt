@@ -1,4 +1,4 @@
-package beu.edu.az.foodappmykotlin.service
+package beu.edu.az.foodappmykotlin.service.product
 
 import beu.edu.az.foodappmykotlin.entity.Product
 import beu.edu.az.foodappmykotlin.model.request.AddProductRequest
