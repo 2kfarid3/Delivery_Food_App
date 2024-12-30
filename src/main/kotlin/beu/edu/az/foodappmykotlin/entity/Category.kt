@@ -15,6 +15,4 @@ data class Category(
     @JsonIgnore
     @OneToMany(mappedBy = "category")
     var products: MutableList<Product> = mutableListOf()
-) {
-
-}
+)
