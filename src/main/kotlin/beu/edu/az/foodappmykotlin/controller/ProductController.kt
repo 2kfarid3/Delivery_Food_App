@@ -1,6 +1,7 @@
 package beu.edu.az.foodappmykotlin.controller
 
 import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
+import beu.edu.az.foodappmykotlin.mapper.ProductMapper
 import beu.edu.az.foodappmykotlin.model.request.AddProductRequest
 import beu.edu.az.foodappmykotlin.model.request.UpdateProductRequest
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
@@ -12,13 +13,16 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("api/v1/products")
-class ProductController(private val iProductService: IProductService) {
+class ProductController(private val iProductService: IProductService,
+                        private val productMapper: ProductMapper) {
 
     @GetMapping("/all")
     fun getAllProducts(): ResponseEntity<ApiDataResponse> {
         try {
             val products = iProductService.getAllProducts()
-            return ResponseEntity.ok(ApiDataResponse("success", products))
+            val convertedProducts = productMapper.toDtoList(products)
+
+            return ResponseEntity.ok(ApiDataResponse("success", convertedProducts))
         } catch (e: Exception) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiDataResponse("Error: ", e.localizedMessage))
@@ -29,7 +33,9 @@ class ProductController(private val iProductService: IProductService) {
     fun getProductById(@PathVariable productId: Long): ResponseEntity<ApiDataResponse> {
        return try {
             val product = iProductService.getProductById(productId)
-            ResponseEntity.ok(ApiDataResponse("success", product))
+            val convertedProduct = productMapper.toDto(product)
+
+            ResponseEntity.ok(ApiDataResponse("success", convertedProduct))
         } catch (e: ProductNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiDataResponse("Error: ", e.localizedMessage))
@@ -83,13 +89,14 @@ class ProductController(private val iProductService: IProductService) {
     fun getProductsByName(@PathVariable name: String): ResponseEntity<ApiDataResponse> {
         return try {
             val products = iProductService.getProductsByName(name)
+            val convertedProducts = productMapper.toDtoList(products)
 
             if (products.isEmpty()) {
                 ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiDataResponse("No products found!: ", null))
             }
 
-            ResponseEntity.ok(ApiDataResponse("Success!", products))
+            ResponseEntity.ok(ApiDataResponse("Success!", convertedProducts))
         } catch (e: ProductNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiDataResponse("Error: ", e.localizedMessage))
@@ -103,10 +110,11 @@ class ProductController(private val iProductService: IProductService) {
     fun getProductsByCategory(@PathVariable category: String): ResponseEntity<ApiDataResponse> {
         return try {
             val products = iProductService.getProductsByCategory(category)
+            val convertedProducts = productMapper.toDtoList(products)
 
             if (products.isEmpty()) {
                 ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiDataResponse("No products found!: ", null))
+                    .body(ApiDataResponse("No products found!: ", convertedProducts))
             }
 
             ResponseEntity.ok(ApiDataResponse("Success!", products))

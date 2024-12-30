@@ -37,7 +37,6 @@ class ProductService(private val productRepository: ProductRepository,
         )
     }
 
-
     override fun deleteProductById(id: Long) {
         productRepository.findById(id)
             .ifPresentOrElse(
@@ -80,7 +79,6 @@ class ProductService(private val productRepository: ProductRepository,
         return productRepository.findById(id)
             .orElseThrow { ProductNotFoundException("Product not found with id: $id") }
     }
-
 
     override fun getProductsByCategory(category: String): MutableList<Product> {
         return productRepository.findByCategoryName(category)
