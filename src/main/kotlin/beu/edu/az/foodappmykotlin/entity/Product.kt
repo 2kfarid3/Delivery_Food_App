@@ -1,6 +1,7 @@
 package beu.edu.az.foodappmykotlin.entity
 
 import jakarta.persistence.*
+import java.math.BigDecimal
 
 @Entity
 data class Product(
@@ -12,7 +13,7 @@ data class Product(
 
     var star: Double = 5.0,
 
-    var price: Double? = null,
+    var price: BigDecimal? = null,
 
     var quantity: Int = 1,
 
