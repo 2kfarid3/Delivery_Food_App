@@ -1,7 +1,5 @@
 package beu.edu.az.foodappmykotlin.model.request
 
-import beu.edu.az.foodappmykotlin.entity.Category
-
 data class AddProductRequest(
     var name: String? = null,
 
