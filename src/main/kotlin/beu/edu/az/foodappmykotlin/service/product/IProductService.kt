@@ -11,6 +11,6 @@ interface IProductService {
     fun getProductById(id: Long): Product
     fun getAllProducts(): MutableList<Product>
     fun getProductsByCategory(category: String): MutableList<Product>
-    fun getProductsByName(name: String): Product
+    fun getProductsByName(name: String): MutableList<Product>
     fun countProductsByCategory(category: String): Long
 }

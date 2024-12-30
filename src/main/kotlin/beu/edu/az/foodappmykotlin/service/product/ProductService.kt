@@ -71,21 +71,22 @@ class ProductService(private val productRepository: ProductRepository,
         return existingProduct
     }
 
+    override fun getAllProducts(): MutableList<Product> {
+        return productRepository.findAll()
+    }
+
     override fun getProductById(id: Long): Product {
         return productRepository.findById(id)
             .orElseThrow { ProductNotFoundException("Product not found with id: $id") }
     }
 
-    override fun getAllProducts(): MutableList<Product> {
-        return productRepository.findAll()
-    }
 
     override fun getProductsByCategory(category: String): MutableList<Product> {
         return productRepository.findByCategoryName(category)
     }
 
-    override fun getProductsByName(name: String): Product {
-        return productRepository.findByName(name)
+    override fun getProductsByName(name: String): MutableList<Product> {
+        return productRepository.findProductsByName(name)
     }
 
     override fun countProductsByCategory(category: String): Long {

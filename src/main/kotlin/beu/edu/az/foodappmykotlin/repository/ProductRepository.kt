@@ -10,4 +10,6 @@ interface ProductRepository: JpaRepository<Product, Long> {
     fun findByName(name: String): Product
 
     fun countProductsByCategoryName(category: String): Long
+
+    fun findProductsByName(name: String): MutableList<Product>
 }
