@@ -15,15 +15,15 @@ class ProductService(private val productRepository: ProductRepository,
                      private val categoryRepository: CategoryRepository): IProductService {
 
     override fun addProduct(request: AddProductRequest): Product {
-        val category = categoryRepository.findByName(request.category?.name.toString())
+        val categoryName = request.category
 
-        if (!category.isPresent) {
-            val categoryOptional = Category(name = request.category?.name.toString())
-            categoryRepository.save(categoryOptional)
-        }
+        val category = categoryRepository.findByName(categoryName)
+            .orElseGet {
+                val newCategory = Category(name = categoryName)
+                categoryRepository.save(newCategory)
+            }
 
-        request.category = category.get()
-        return productRepository.save(createProduct(request, category.get()))
+        return productRepository.save(createProduct(request, category))
     }
 
     private fun createProduct(request: AddProductRequest, category: Category): Product {
@@ -36,6 +36,7 @@ class ProductService(private val productRepository: ProductRepository,
             category = category
         )
     }
+
 
     override fun deleteProductById(id: Long) {
         productRepository.findById(id)
@@ -90,6 +91,6 @@ class ProductService(private val productRepository: ProductRepository,
     }
 
     override fun countProductsByCategory(category: String): Long {
-        return productRepository.countProductsByCategoryName(category)
+        return productRepository.countProductsByCategoryName(category) + 1
     }
 }

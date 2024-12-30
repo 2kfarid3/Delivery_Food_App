@@ -13,5 +13,5 @@ data class AddProductRequest(
 
     var description: String? = null,
 
-    var category: Category? = null,
+    var category: String
 )
