@@ -13,4 +13,22 @@ data class Cart(
 
     @OneToMany(mappedBy = "cart", cascade = [CascadeType.ALL], orphanRemoval = true)
     var items: MutableSet<CartItem> = HashSet()
-)
+){
+    fun addItem(item: CartItem) {
+        items.add(item)
+        item.cart = this
+        updateTotalAmount()
+    }
+
+    fun removeItem(item: CartItem) {
+        items.remove(item)
+        item.cart = null
+        updateTotalAmount()
+    }
+
+    fun updateTotalAmount() {
+        totalAmount = items.sumOf { item ->
+            item.unitPrice.multiply(BigDecimal.valueOf(item.quantity.toLong())) ?: BigDecimal.ZERO
+        }
+    }
+}
