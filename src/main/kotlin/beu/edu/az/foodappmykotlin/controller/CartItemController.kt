@@ -1,0 +1,75 @@
+package beu.edu.az.foodappmykotlin.controller
+
+import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
+import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
+import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
+import beu.edu.az.foodappmykotlin.service.cart.CartItemService
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+
+@RestController
+@RequestMapping("api/v1/cartItem")
+class CartItemController(private val cartItemService: CartItemService) {
+
+    @PostMapping("/add")
+    fun addItemToCart(
+        @RequestParam cartId: Long,
+        @RequestParam productId: Long,
+        @RequestParam quantity: Int
+    ): ResponseEntity<ApiDataResponse> {
+        return try {
+            val updatedCart = cartItemService.addItemToCart(cartId, productId, quantity)
+            ResponseEntity.ok(ApiDataResponse("Item added to cart", updatedCart))
+        } catch (e: CartNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Cart not found", null))
+        } catch (e: ProductNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Product not found", null))
+        } catch (e: Exception) {
+            ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiDataResponse("Error adding item to cart", null))
+        }
+    }
+
+    @DeleteMapping("/remove")
+    fun removeItemFromCart(
+        @RequestParam cartId: Long,
+        @RequestParam productId: Long
+    ): ResponseEntity<ApiDataResponse> {
+        return try {
+            val updatedCart = cartItemService.removeItemFromCart(cartId, productId)
+            ResponseEntity.ok(ApiDataResponse("Item removed from cart", updatedCart))
+        } catch (e: CartNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Cart not found", null))
+        } catch (e: ProductNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Product not found", null))
+        } catch (e: Exception) {
+            ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiDataResponse("Error removing item from cart", null))
+        }
+    }
+
+    @DeleteMapping("/removeDirectly")
+    fun removeCartItemDirectly(
+        @RequestParam cartId: Long,
+        @RequestParam productId: Long
+    ): ResponseEntity<ApiDataResponse> {
+        return try {
+            cartItemService.removeCartItemDirectly(cartId, productId)
+            ResponseEntity.ok(ApiDataResponse("Item removed directly from cart", null))
+        } catch (e: CartNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Cart not found", null))
+        } catch (e: ProductNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Product not found", null))
+        } catch (e: Exception) {
+            ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiDataResponse("Error directly removing item from cart", null))
+        }
+    }
+}

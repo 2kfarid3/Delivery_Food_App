@@ -1,5 +1,6 @@
 package beu.edu.az.foodappmykotlin.service.cart
 
+import beu.edu.az.foodappmykotlin.entity.Cart
 import beu.edu.az.foodappmykotlin.entity.CartItem
 import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
 import beu.edu.az.foodappmykotlin.repository.CartItemRepository
@@ -13,7 +14,7 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
                       private val productService: ProductService,
                       private val cartService: CartService): ICartItemService {
 
-    override fun addItemToCart(cartId: Long, productId: Long, quantity: Int) {
+    override fun addItemToCart(cartId: Long, productId: Long, quantity: Int): Cart {
         val cart = cartService.getCart(cartId)
         val product = productService.getProductById(productId)
         val cartItem = cart.items
@@ -33,10 +34,10 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
         cartItem.setTotalPrice()
         cart.addItem(cartItem)
         cartItemRepository.save(cartItem)
-        cartRepository.save(cart)
+        return cartRepository.save(cart)
     }
 
-    override fun removeItemFromCart(cartId: Long, productId: Long) {
+    override fun removeItemFromCart(cartId: Long, productId: Long): Cart {
         val cart = cartService.getCart(cartId)
         val itemToRemove = getCartItem(cartId, productId)
 
@@ -46,7 +47,7 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
         } else {
             cart.removeItem(itemToRemove)
         }
-        cartRepository.save(cart)
+        return cartRepository.save(cart)
     }
 
     override fun removeCartItemDirectly(cartId: Long, productId: Long) {

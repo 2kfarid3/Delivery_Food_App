@@ -4,7 +4,7 @@ import beu.edu.az.foodappmykotlin.entity.Cart
 import java.math.BigDecimal
 
 interface ICartService {
-    fun getCart(id: Long): Cart
-    fun clearCart(id: Long)
-    fun getTotalPrice(id: Long): BigDecimal
+    fun getCart(cartId: Long): Cart
+    fun clearCart(cartId: Long)
+    fun getTotalPrice(cartId: Long): BigDecimal
 }

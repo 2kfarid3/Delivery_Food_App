@@ -11,24 +11,24 @@ import java.math.BigDecimal
 class CartService(private val cartRepository: CartRepository,
                   private val cartItemRepository: CartItemRepository): ICartService {
 
-    override fun getCart(id: Long): Cart {
-        val cart = cartRepository.getCartById(id)
-            .orElseThrow { CartNotFoundException("Cart $id not found") }
+    override fun getCart(cartId: Long): Cart {
+        val cart = cartRepository.getCartById(cartId)
+            .orElseThrow { CartNotFoundException("Cart $cartId not found") }
         cart.updateTotalAmount()
         return cartRepository.save(cart)
     }
 
-    override fun clearCart(id: Long) {
-        val cart = cartRepository.findById(id)
-            .orElseThrow { CartNotFoundException("Cart $id not found") }
+    override fun clearCart(cartId: Long) {
+        val cart = cartRepository.findById(cartId)
+            .orElseThrow { CartNotFoundException("Cart $cartId not found") }
 
         cartItemRepository.deleteAllByCartId(cart.id!!)
         cart.items.clear()
         cartRepository.delete(cart)
     }
 
-    override fun getTotalPrice(id: Long): BigDecimal {
-        val cart = getCart(id)
+    override fun getTotalPrice(cartId: Long): BigDecimal {
+        val cart = getCart(cartId)
         cart.updateTotalAmount()
         return cart.totalAmount
     }
