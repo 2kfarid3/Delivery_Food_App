@@ -1,0 +1,67 @@
+package beu.edu.az.foodappmykotlin.service.cart
+
+import beu.edu.az.foodappmykotlin.entity.CartItem
+import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
+import beu.edu.az.foodappmykotlin.repository.CartItemRepository
+import beu.edu.az.foodappmykotlin.repository.CartRepository
+import beu.edu.az.foodappmykotlin.service.product.ProductService
+import org.springframework.stereotype.Service
+
+@Service
+class CartItemService(private val cartItemRepository: CartItemRepository,
+                      private val cartRepository: CartRepository,
+                      private val productService: ProductService,
+                      private val cartService: CartService): ICartItemService {
+
+    override fun addItemToCart(cartId: Long, productId: Long, quantity: Int) {
+        val cart = cartService.getCart(cartId)
+        val product = productService.getProductById(productId)
+        val cartItem = cart.items
+            .stream()
+            .filter{ cartItem -> cartItem.id == product.id }
+            .findFirst().orElseGet{ CartItem() }
+
+        if (cartItem.id != null) {
+            cartItem.cart = cart
+            cartItem.product = product
+            cartItem.quantity = quantity
+            cartItem.unitPrice = product.price!!
+        } else {
+            cartItem.quantity += quantity
+        }
+
+        cartItem.setTotalPrice()
+        cart.addItem(cartItem)
+        cartItemRepository.save(cartItem)
+        cartRepository.save(cart)
+    }
+
+    override fun removeItemFromCart(cartId: Long, productId: Long) {
+        val cart = cartService.getCart(cartId)
+        val itemToRemove = getCartItem(cartId, productId)
+
+        if (itemToRemove.quantity > 1) {
+            itemToRemove.quantity -= 1
+            itemToRemove.setTotalPrice()
+        } else {
+            cart.removeItem(itemToRemove)
+        }
+        cartRepository.save(cart)
+    }
+
+    override fun removeCartItemDirectly(cartId: Long, productId: Long) {
+        val cart = cartService.getCart(cartId)
+        val itemToRemove = getCartItem(cartId, productId)
+
+        cart.removeItem(itemToRemove)
+        cartRepository.save(cart)
+    }
+
+    override fun getCartItem(cartId: Long, productId: Long): CartItem {
+        val cart = cartService.getCart(cartId)
+        val product = productService.getProductById(productId)
+        return cart.items.stream()
+            .filter { cartItem -> cartItem.product?.id == product.id }
+            .findFirst().orElseThrow { ProductNotFoundException("Product not found") }
+    }
+}
