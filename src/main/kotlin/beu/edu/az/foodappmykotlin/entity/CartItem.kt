@@ -25,5 +25,20 @@ data class CartItem(
     fun setTotalPrice() {
         this.totalPrice = this.unitPrice.multiply(BigDecimal(quantity))
     }
+
+    override fun hashCode(): Int {
+        return id.hashCode()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+        other as Cart
+        return id == other.id
+    }
+
+    override fun toString(): String {
+        return "CartItem(id=$id, productId=${product?.id}, quantity=$quantity)"
+    }
 }
 

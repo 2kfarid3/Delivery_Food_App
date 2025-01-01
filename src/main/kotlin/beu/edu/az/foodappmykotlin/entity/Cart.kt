@@ -31,4 +31,19 @@ data class Cart(
             item.unitPrice.multiply(BigDecimal.valueOf(item.quantity.toLong())) ?: BigDecimal.ZERO
         }
     }
+
+    override fun hashCode(): Int {
+        return id.hashCode()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+        other as Cart
+        return id == other.id
+    }
+
+    override fun toString(): String {
+        return "Cart(id=$id, itemsCount=${items.size})"
+    }
 }
