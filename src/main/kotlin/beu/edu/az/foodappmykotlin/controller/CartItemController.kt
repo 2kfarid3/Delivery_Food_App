@@ -1,5 +1,6 @@
 package beu.edu.az.foodappmykotlin.controller
 
+import beu.edu.az.foodappmykotlin.entity.CartItem
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
 import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
@@ -70,6 +71,20 @@ class CartItemController(private val cartItemService: CartItemService) {
         } catch (e: Exception) {
             ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiDataResponse("Error directly removing item from cart", null))
+        }
+    }
+
+    @GetMapping("/{cartId}/items/{productId}")
+    fun getCartItem(@PathVariable cartId: Long, @PathVariable productId: Long): ResponseEntity<ApiDataResponse> {
+        return try {
+            val cartItem = cartItemService.getCartItem(cartId, productId)
+            ResponseEntity.ok(ApiDataResponse("Success", cartItem))
+        } catch (e: ProductNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiDataResponse("Product not found", null))
+        } catch (e: Exception) {
+            ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiDataResponse("Error getting item", null))
         }
     }
 }

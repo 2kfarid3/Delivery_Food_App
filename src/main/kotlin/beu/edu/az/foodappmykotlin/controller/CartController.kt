@@ -2,19 +2,19 @@ package beu.edu.az.foodappmykotlin.controller
 
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
-import beu.edu.az.foodappmykotlin.service.cart.CartService
+import beu.edu.az.foodappmykotlin.service.cart.ICartService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("api/v1/cart")
-class CartController(private val cartService: CartService) {
+class CartController(private val iCartService: ICartService) {
 
     @GetMapping("/getCart/{cartId}")
     fun getCart(@PathVariable cartId: Long): ResponseEntity<ApiDataResponse> {
         return try {
-            val cart = cartService.getCart(cartId)
+            val cart = iCartService.getCart(cartId)
             ResponseEntity.ok(ApiDataResponse("Success", cart))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -28,7 +28,7 @@ class CartController(private val cartService: CartService) {
     @DeleteMapping("/clear/{cartId}")
     fun clearCart(@PathVariable cartId: Long): ResponseEntity<ApiDataResponse> {
         return try {
-            cartService.clearCart(cartId)
+            iCartService.clearCart(cartId)
             ResponseEntity.ok(ApiDataResponse("Cart cleared successfully", null))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -42,7 +42,7 @@ class CartController(private val cartService: CartService) {
     @GetMapping("/totalPrice/{cartId}")
     fun getTotalPrice(@PathVariable cartId: Long): ResponseEntity<ApiDataResponse> {
         return try {
-            val totalPrice = cartService.getTotalPrice(cartId)
+            val totalPrice = iCartService.getTotalPrice(cartId)
             ResponseEntity.ok(ApiDataResponse("Total price retrieved successfully", totalPrice))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -52,4 +52,16 @@ class CartController(private val cartService: CartService) {
                 .body(ApiDataResponse("Error retrieving total price", null))
         }
     }
+
+    @PostMapping("/initializeCart")
+    fun initializeCart(): ResponseEntity<ApiDataResponse> {
+        return try {
+            val newCartId = iCartService.initializeNewCart()
+            ResponseEntity.ok(ApiDataResponse("Cart initialized successfully", newCartId))
+        } catch (e: Exception) {
+            ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiDataResponse("Error initializing cart", null))
+        }
+    }
+
 }

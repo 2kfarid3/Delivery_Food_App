@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface ProductRepository: JpaRepository<Product, Long> {
-
     fun findByCategoryName(category: String): MutableList<Product>
 
     fun countProductsByCategoryName(category: String): Long

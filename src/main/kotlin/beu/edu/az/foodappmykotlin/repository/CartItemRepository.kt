@@ -6,5 +6,4 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface CartItemRepository: JpaRepository<CartItem, Long> {
-    fun deleteAllByCartId(id: Long)
 }
