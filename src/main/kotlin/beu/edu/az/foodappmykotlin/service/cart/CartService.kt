@@ -4,12 +4,10 @@ import beu.edu.az.foodappmykotlin.entity.Cart
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
 import beu.edu.az.foodappmykotlin.repository.CartItemRepository
 import beu.edu.az.foodappmykotlin.repository.CartRepository
-import lombok.RequiredArgsConstructor
 import org.hibernate.query.sqm.tree.SqmNode.log
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
-import java.util.concurrent.atomic.AtomicLong
 
 @Service
 class CartService(private val cartRepository: CartRepository,
