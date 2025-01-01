@@ -17,25 +17,28 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
     override fun addItemToCart(cartId: Long, productId: Long, quantity: Int): Cart {
         val cart = cartService.getCart(cartId)
         val product = productService.getProductById(productId)
+
         val cartItem = cart.items
             .stream()
-            .filter{ cartItem -> cartItem.id == product.id }
-            .findFirst().orElseGet{ CartItem() }
+            .filter { cartItem -> cartItem.product?.id == product.id }
+            .findFirst()
+            .orElseGet {
+                val newItem = CartItem()
+                newItem.cart = cart
+                newItem.product = product
+                newItem.quantity = 0
+                newItem.unitPrice = product.price!!
+                newItem
+            }
 
-        if (cartItem.id != null) {
-            cartItem.cart = cart
-            cartItem.product = product
-            cartItem.quantity = quantity
-            cartItem.unitPrice = product.price!!
-        } else {
-            cartItem.quantity += quantity
-        }
-
+        cartItem.quantity += quantity
         cartItem.setTotalPrice()
+
         cart.addItem(cartItem)
         cartItemRepository.save(cartItem)
         return cartRepository.save(cart)
     }
+
 
     override fun removeItemFromCart(cartId: Long, productId: Long): Cart {
         val cart = cartService.getCart(cartId)
@@ -50,12 +53,12 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
         return cartRepository.save(cart)
     }
 
-    override fun removeCartItemDirectly(cartId: Long, productId: Long) {
+    override fun removeCartItemDirectly(cartId: Long, productId: Long): Cart {
         val cart = cartService.getCart(cartId)
         val itemToRemove = getCartItem(cartId, productId)
 
         cart.removeItem(itemToRemove)
-        cartRepository.save(cart)
+        return cartRepository.save(cart)
     }
 
     override fun getCartItem(cartId: Long, productId: Long): CartItem {
