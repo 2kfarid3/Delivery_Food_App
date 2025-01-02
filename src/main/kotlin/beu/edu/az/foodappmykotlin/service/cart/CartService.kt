@@ -13,8 +13,6 @@ import java.math.BigDecimal
 class CartService(private val cartRepository: CartRepository,
                   private val cartItemRepository: CartItemRepository): ICartService {
 
-      //val cartIdGenerator = AtomicLong(0)
-
     override fun getCart(cartId: Long): Cart {
         val cart = cartRepository.getCartById(cartId)
             .orElseThrow { CartNotFoundException("Cart $cartId not found") }
@@ -29,15 +27,15 @@ class CartService(private val cartRepository: CartRepository,
 
         log.info("Cart found: $cart")
 
-        val itemsToDelete = cart.items.toList()
-        cart.items.clear()
-
-        if (itemsToDelete.isNotEmpty()) {
-            cartItemRepository.deleteAll(itemsToDelete)
-            log.info("${itemsToDelete.size} cart items deleted")
+        if (cart.items.isNotEmpty()) {
+            cartItemRepository.deleteAll(cart.items)
+            log.info("${cart.items.size} cart items deleted")
         }
+
+        cart.items.clear()
         log.info("Cart items cleared")
     }
+
 
 
     override fun getTotalPrice(cartId: Long): BigDecimal {
@@ -52,5 +50,4 @@ class CartService(private val cartRepository: CartRepository,
         val savedCart = cartRepository.save(newCart)
         return savedCart.id ?: throw IllegalStateException("Failed to initialize new cart")
     }
-
 }

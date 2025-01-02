@@ -1,5 +1,6 @@
 package beu.edu.az.foodappmykotlin.entity
 
+import beu.edu.az.foodappmykotlin.auth.entity.User
 import java.math.BigDecimal
 import jakarta.persistence.*
 
@@ -12,7 +13,11 @@ data class Cart(
     var totalAmount: BigDecimal = BigDecimal.ZERO,
 
     @OneToMany(mappedBy = "cart", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var items: MutableSet<CartItem> = HashSet()
+    var items: MutableSet<CartItem> = HashSet(),
+
+    @OneToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    var user: User
 ){
     fun addItem(item: CartItem) {
         items.add(item)

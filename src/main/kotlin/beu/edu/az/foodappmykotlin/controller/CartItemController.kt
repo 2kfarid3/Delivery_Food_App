@@ -1,6 +1,5 @@
 package beu.edu.az.foodappmykotlin.controller
 
-import beu.edu.az.foodappmykotlin.entity.CartItem
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
 import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
