@@ -1,5 +1,6 @@
 package beu.edu.az.foodappmykotlin.entity
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.*
 import java.math.BigDecimal
 
@@ -13,6 +14,7 @@ data class OrderItem(
 
     var price: BigDecimal = BigDecimal.ZERO,
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "order_id",  nullable = false)
     var order: Order,

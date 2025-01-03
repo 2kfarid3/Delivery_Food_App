@@ -14,16 +14,16 @@ class CartItemController(private val cartItemService: CartItemService) {
 
     @PostMapping("/add")
     fun addItemToCart(
-        @RequestParam cartId: Long,
+        @RequestParam userId: Long,
         @RequestParam productId: Long,
         @RequestParam quantity: Int
     ): ResponseEntity<ApiDataResponse> {
         return try {
-            val updatedCart = cartItemService.addItemToCart(cartId, productId, quantity)
+            val updatedCart = cartItemService.addItemToCart(userId, productId, quantity)
             ResponseEntity.ok(ApiDataResponse("Item added to cart", updatedCart))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiDataResponse("Cart not found", null))
+                .body(ApiDataResponse("Please login or signup..", null))
         } catch (e: ProductNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiDataResponse("Product not found", null))
