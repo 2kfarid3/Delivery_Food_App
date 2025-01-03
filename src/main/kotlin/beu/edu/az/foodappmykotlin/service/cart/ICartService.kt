@@ -8,4 +8,5 @@ interface ICartService {
     fun clearCart(cartId: Long)
     fun getTotalPrice(cartId: Long): BigDecimal
     fun initializeNewCart(): Long
+    fun getCartByUserId(userId: Long): Cart
 }

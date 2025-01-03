@@ -50,4 +50,9 @@ class CartService(private val cartRepository: CartRepository,
         val savedCart = cartRepository.save(newCart)
         return savedCart.id ?: throw IllegalStateException("Failed to initialize new cart")
     }
+
+    override fun getCartByUserId(userId: Long): Cart {
+        return cartRepository.findByUserId(userId)
+            .orElseThrow { CartNotFoundException("Cart $userId not found") }
+    }
 }

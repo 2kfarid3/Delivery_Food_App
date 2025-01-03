@@ -13,18 +13,18 @@ data class Order(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val orderId: Long? = null,
 
-    val orderDate: LocalDateTime,
+    var orderDate: LocalDateTime,
 
-    val totalAmount: BigDecimal = BigDecimal.ZERO,
+    var totalAmount: BigDecimal = BigDecimal.ZERO,
 
     @Enumerated(EnumType.STRING)
-    val orderStatus: OrderStatus,
+    var orderStatus: OrderStatus,
 
     @OneToMany(mappedBy = "order", cascade = [CascadeType.ALL], orphanRemoval = true)
-    val orderItems: MutableSet<OrderItem> = HashSet(),
+    var orderItems: MutableSet<OrderItem> = HashSet(),
 
     @ManyToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    val user: User
+    @JoinColumn(name = "user_id")
+    var user: User? = null
 )
 

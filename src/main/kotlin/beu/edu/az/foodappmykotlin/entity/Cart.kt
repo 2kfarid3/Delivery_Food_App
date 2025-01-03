@@ -16,8 +16,8 @@ data class Cart(
     var items: MutableSet<CartItem> = HashSet(),
 
     @OneToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    var user: User
+    @JoinColumn(name = "user_id")
+    var user: User? = null
 ){
     fun addItem(item: CartItem) {
         items.add(item)
