@@ -53,6 +53,6 @@ class CartService(private val cartRepository: CartRepository,
 
     override fun getCartByUserId(userId: Long): Cart {
         return cartRepository.findByUserId(userId)
-            .orElseThrow { CartNotFoundException("Cart $userId not found") }
+            .orElseThrow { CartNotFoundException("Please login or signup..") }
     }
 }

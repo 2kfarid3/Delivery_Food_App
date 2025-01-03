@@ -14,8 +14,9 @@ class CartItemService(private val cartItemRepository: CartItemRepository,
                       private val productService: ProductService,
                       private val cartService: CartService): ICartItemService {
 
-    override fun addItemToCart(cartId: Long, productId: Long, quantity: Int): Cart {
-        val cart = cartService.getCart(cartId)
+    override fun addItemToCart(userId: Long, productId: Long, quantity: Int): Cart {
+        //getCartByUserId
+        val cart = cartService.getCartByUserId(userId)
         val product = productService.getProductById(productId)
 
         val cartItem = cart.items

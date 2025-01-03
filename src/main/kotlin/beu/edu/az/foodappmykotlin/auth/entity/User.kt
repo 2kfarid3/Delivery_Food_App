@@ -26,10 +26,10 @@ data class User(
     val role: Role,
 
     @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
-    val cart: Cart? = null,
+    val cart: Cart,
 
     @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
-    val orders: MutableList<Order>
+    val orders: MutableList<Order>? = null
 
     ) : UserDetails {
 
