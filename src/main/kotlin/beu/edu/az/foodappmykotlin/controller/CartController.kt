@@ -1,6 +1,8 @@
 package beu.edu.az.foodappmykotlin.controller
 
+import beu.edu.az.foodappmykotlin.entity.Cart
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
+import beu.edu.az.foodappmykotlin.mapper.CartMapper
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
 import beu.edu.az.foodappmykotlin.service.cart.ICartService
 import org.springframework.http.HttpStatus
@@ -9,13 +11,16 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("api/v1/cart")
-class CartController(private val iCartService: ICartService) {
+class CartController(private val iCartService: ICartService,
+                     private val cartMapper: CartMapper
+) {
 
     @GetMapping("/getCart/{cartId}")
     fun getCart(@PathVariable cartId: Long): ResponseEntity<ApiDataResponse> {
         return try {
             val cart = iCartService.getCart(cartId)
-            ResponseEntity.ok(ApiDataResponse("Success", cart))
+            val mappedCart = cartMapper.toDto(cart)
+            ResponseEntity.ok(ApiDataResponse("Success", mappedCart))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiDataResponse("Cart not found", null))
@@ -62,6 +67,12 @@ class CartController(private val iCartService: ICartService) {
             ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiDataResponse("Error initializing cart", null))
         }
+    }
+
+    @GetMapping("/{userId}")
+    fun getCartByUserId(@PathVariable userId: Long): ResponseEntity<Cart> {
+        val cart = iCartService.getCartByUserId(userId)
+        return ResponseEntity.ok(cart)
     }
 
 }

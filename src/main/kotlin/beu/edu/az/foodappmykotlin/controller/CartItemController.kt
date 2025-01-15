@@ -2,6 +2,7 @@ package beu.edu.az.foodappmykotlin.controller
 
 import beu.edu.az.foodappmykotlin.exception.CartNotFoundException
 import beu.edu.az.foodappmykotlin.exception.ProductNotFoundException
+import beu.edu.az.foodappmykotlin.mapper.CartMapper
 import beu.edu.az.foodappmykotlin.model.response.ApiDataResponse
 import beu.edu.az.foodappmykotlin.service.cart.CartItemService
 import org.springframework.http.HttpStatus
@@ -10,7 +11,8 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("api/v1/cartItem")
-class CartItemController(private val cartItemService: CartItemService) {
+class CartItemController(private val cartItemService: CartItemService,
+                         private val cartMapper: CartMapper) {
 
     @PostMapping("/add")
     fun addItemToCart(
@@ -20,7 +22,8 @@ class CartItemController(private val cartItemService: CartItemService) {
     ): ResponseEntity<ApiDataResponse> {
         return try {
             val updatedCart = cartItemService.addItemToCart(userId, productId, quantity)
-            ResponseEntity.ok(ApiDataResponse("Item added to cart", updatedCart))
+            val mappedCart = cartMapper.toDto(updatedCart)
+            ResponseEntity.ok(ApiDataResponse("Item added to cart", mappedCart))
         } catch (e: CartNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiDataResponse("Please login or signup..", null))
