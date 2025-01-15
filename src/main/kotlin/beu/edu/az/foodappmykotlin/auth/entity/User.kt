@@ -3,6 +3,7 @@ package beu.edu.az.foodappmykotlin.auth.entity
 import beu.edu.az.foodappmykotlin.auth.enums.Role
 import beu.edu.az.foodappmykotlin.entity.Cart
 import beu.edu.az.foodappmykotlin.entity.Order
+import com.fasterxml.jackson.annotation.JsonIgnore
 import jakarta.persistence.*
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -15,7 +16,7 @@ data class User(
     @GeneratedValue
     val id: Long? = null,
 
-    val nameSurname: String,
+    var nameSurname: String,
 
     @Column(name = "email", unique = true)
     private val username: String,
@@ -23,13 +24,14 @@ data class User(
     private val password: String,
 
     @Enumerated(EnumType.STRING)
-    val role: Role,
+    var role: Role,
 
+    @JsonIgnore
     @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
-    val cart: Cart,
+    var cart: Cart? = null,
 
     @OneToMany(mappedBy = "user", cascade = [CascadeType.ALL], orphanRemoval = true)
-    val orders: MutableList<Order>? = null
+    var orders: MutableList<Order>? = null
 
     ) : UserDetails {
 
