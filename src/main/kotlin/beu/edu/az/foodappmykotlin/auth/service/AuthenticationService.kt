@@ -1,6 +1,5 @@
 package beu.edu.az.foodappmykotlin.auth.service
 
-
 import beu.edu.az.foodappmykotlin.auth.dto.LoginRequest
 import beu.edu.az.foodappmykotlin.auth.dto.RegisterRequest
 import beu.edu.az.foodappmykotlin.auth.dto.UserResponse
@@ -10,7 +9,7 @@ import beu.edu.az.foodappmykotlin.auth.repository.UserRepository
 import beu.edu.az.foodappmykotlin.auth.token.Token
 import beu.edu.az.foodappmykotlin.auth.token.TokenRepository
 import beu.edu.az.foodappmykotlin.auth.token.TokenType
-import beu.edu.az.foodappmykotlin.entity.Cart
+import beu.edu.az.foodappmykotlin.config.CustomConfig
 import beu.edu.az.foodappmykotlin.exception.AlreadyExistsException
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -23,7 +22,8 @@ class AuthenticationService(
     private val jwtService: JwtService,
     private val authenticationManager: AuthenticationManager,
     private val passwordEncoder: PasswordEncoder,
-    private val tokenRepository: TokenRepository
+    private val tokenRepository: TokenRepository,
+    private val customConfig: CustomConfig
 ) {
 
     fun save(registerRequest: RegisterRequest): UserResponse {
@@ -32,14 +32,13 @@ class AuthenticationService(
             throw AlreadyExistsException("User already exists!")
         }
 
-        val cart = Cart()
+        checkMinPasswordLength(registerRequest.password)
 
         val user = User(
             nameSurname = registerRequest.nameSurname,
             username = registerRequest.username,
             password = passwordEncoder.encode(registerRequest.password),
-            role = Role.USER,
-            cart = cart
+            role = Role.USER
         )
 
         val savedUser = userRepository.save(user)
@@ -54,6 +53,9 @@ class AuthenticationService(
     }
 
     fun auth(loginRequest: LoginRequest): UserResponse {
+
+        checkMinPasswordLength(loginRequest.password)
+
         authenticationManager.authenticate(
             UsernamePasswordAuthenticationToken(
                 loginRequest.username,
@@ -93,5 +95,12 @@ class AuthenticationService(
             it.revoked = true
         }
         tokenRepository.saveAll(validUserTokens)
+    }
+
+    private fun checkMinPasswordLength(password: String): Boolean {
+        if (password.length < customConfig.minLength) {
+            throw IllegalStateException("Minimum length is ${customConfig.minLength}")
+        }
+        return true
     }
 }
