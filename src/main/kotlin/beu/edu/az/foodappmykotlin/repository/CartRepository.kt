@@ -8,5 +8,6 @@ import java.util.Optional
 @Repository
 interface CartRepository: JpaRepository<Cart, Long> {
     fun getCartById(id: Long): Optional<Cart>
-    fun findByUserId(userId: Long): Optional<Cart>
+    fun findCartByUserId(userId: Long): Optional<Cart>
+
 }
