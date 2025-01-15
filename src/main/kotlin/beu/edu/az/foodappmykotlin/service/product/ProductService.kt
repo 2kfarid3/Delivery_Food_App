@@ -8,25 +8,33 @@ import beu.edu.az.foodappmykotlin.model.request.AddProductRequest
 import beu.edu.az.foodappmykotlin.model.request.UpdateProductRequest
 import beu.edu.az.foodappmykotlin.repository.CategoryRepository
 import beu.edu.az.foodappmykotlin.repository.ProductRepository
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 @Service
 class ProductService(private val productRepository: ProductRepository,
                      private val categoryRepository: CategoryRepository): IProductService {
 
+    private val logger = LoggerFactory.getLogger(ProductService::class.java)
+
     override fun addProduct(request: AddProductRequest): Product {
+        logger.info("Adding product: ${request.name}")
         val categoryName = request.category
 
         val category = categoryRepository.findByName(categoryName)
             .orElseGet {
+                logger.info("Category not found: $categoryName. Creating new category.")
                 val newCategory = Category(name = categoryName)
                 categoryRepository.save(newCategory)
             }
 
-        return productRepository.save(createProduct(request, category))
+        val product = createProduct(request, category)
+        logger.info("Saving product: ${product.name}")
+        return productRepository.save(product)
     }
 
     private fun createProduct(request: AddProductRequest, category: Category): Product {
+        logger.debug("Creating product with name: ${request.name}, category: ${category.name}")
         return Product(
             name = request.name,
             star = request.star,

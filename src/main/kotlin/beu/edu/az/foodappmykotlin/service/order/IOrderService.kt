@@ -1,5 +1,6 @@
 package beu.edu.az.foodappmykotlin.service.order
 
+import beu.edu.az.foodappmykotlin.dto.OrderDto
 import beu.edu.az.foodappmykotlin.entity.Order
 
 interface IOrderService {
